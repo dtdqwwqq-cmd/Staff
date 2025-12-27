@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Staff Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #8B5CF6; --primary-dark: #7C3AED;
+            --bg-color: #0D1117; --card-bg-color: #1F2937;
+            --text-primary: #F9FAFB; --text-secondary: #9CA3AF;
+            --border-color: #374151; --radius: 16px;
+            --shadow-color: rgba(0, 0, 0, 0.2);
+            --glass-bg: rgba(31, 41, 55, 0.5);
+            --success-color: #10B981;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding-bottom: 80px; /* For bottom nav */
+        }
+        .aurora-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; filter: blur(100px); opacity: 0.5; }
+        .aurora-bg div { position: absolute; border-radius: 50%; }
+        .shape1 { width: 400px; height: 400px; background: #8B5CF6; top: -150px; left: -150px; animation: move 15s infinite alternate; }
+        .shape2 { width: 300px; height: 300px; background: #3B82F6; bottom: -100px; right: -100px; animation: move 20s infinite alternate-reverse; }
+        @keyframes move { from { transform: translate(0, 0) rotate(0deg); } to { transform: translate(100px, 50px) rotate(180deg); } }
+        
+        .container { max-width: 600px; margin: 0 auto; padding: 0 16px; }
+        .header { padding: 20px 0; text-align: center; }
+        .header h1 { font-size: 1.5rem; }
+        .header-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+        .header-meta a { color: var(--primary-color); text-decoration: none; font-weight: 500; }
+        .credit-display { background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--border-color); padding: 16px; border-radius: var(--radius); text-align: center; font-size: 1.2rem; font-weight: 500; margin-bottom: 24px; }
+        .credit-count { color: #FBBF24; font-weight: 700; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .card { background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--border-color); padding: 24px; border-radius: var(--radius); margin-bottom: 16px; }
+        .card-header { font-size: 1.25rem; font-weight: 600; margin-bottom: 24px; text-align: center; }
+        
+        /* Form Styles from screenshot */
+        .form-group { margin-bottom: 20px; }
+        .label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-secondary); }
+        .input-group { position: relative; }
+        .input-group .icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+        .form-control { width: 100%; padding: 12px 16px 12px 45px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-primary); border-radius: 8px; font-size: 1rem; }
+        .password-addons { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+        .gen-btn { background: var(--border-color); border: none; padding: 6px 12px; border-radius: 6px; color: var(--text-secondary); cursor: pointer; }
+        select.form-control { -webkit-appearance: none; padding-left: 16px; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%239CA3AF' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 16px 12px; }
+        .device-access { display: flex; border-radius: 8px; overflow: hidden; }
+        .device-access label { flex: 1; text-align: center; padding: 10px; cursor: pointer; background: var(--bg-color); border: 1px solid var(--border-color); }
+        .device-access label:first-child { border-radius: 8px 0 0 8px; }
+        .device-access label:last-child { border-radius: 0 8px 8px 0; }
+        .device-access input { display: none; }
+        .device-access input:checked + span { background: var(--primary-color); color: white; }
+        .device-access span { display: block; padding: 2px 0; }
+        .submit-btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: 500; cursor: pointer; background: var(--primary-color); color: white; }
+        
+        /* My Users List */
+        .user-card { background: var(--bg-color); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px; margin-bottom: 12px; }
+        .user-card-header h3 { font-size: 1.1rem; }
+        .user-status { font-size: 0.8rem; padding: 4px 10px; border-radius: 20px; }
+        .user-status.active { background-color: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .user-details { margin-top: 12px; font-size: 0.9rem; color: var(--text-secondary); word-break: break-all; }
+        
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--glass-bg); backdrop-filter: blur(10px); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; padding: 8px 0; }
+        .nav-btn { background: none; border: none; color: var(--text-secondary); font-size: 1rem; text-align: center; cursor: pointer; padding: 8px; border-radius: 8px; flex: 1; }
+        .nav-btn.active { color: var(--primary-color); }
+        .nav-btn i { font-size: 1.2rem; display: block; margin-bottom: 4px; }
+
+        #toast { /* same as before */ }
+    </style>
+</head>
+<body>
+    <script>
+        if (!sessionStorage.getItem('staff_user')) { window.location.href = 'staff_login.html'; }
+    </script>
+    <div class="aurora-bg">
+        <div class="shape1"></div>
+        <div class="shape2"></div>
+    </div>
+
+    <header class="header">
+        <div class="container">
+            <h1 id="welcome-title">Staff Dashboard</h1>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="credit-display">
+                Your Credits: <span class="credit-count" id="credit-count">Loading...</span>
+            </div>
+
+            <!-- Tab Content: My Users -->
+            <div id="my-users-tab" class="tab-content active">
+                <div class="card">
+                    <div class="card-header">Users Created By You</div>
+                    <div id="userList"><div>Loading users...</div></div>
+                </div>
+            </div>
+
+            <!-- Tab Content: Add User -->
+            <div id="add-user-tab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">Create User Account</div>
+                    <form id="addUserForm" onsubmit="event.preventDefault();">
+                        <div class="form-group"><label for="username" class="label">Username</label><div class="input-group"><i class="fas fa-user icon"></i><input type="text" id="username" class="form-control"></div></div>
+                        <div class="form-group"><label for="password" class="label">Password</label><div class="input-group"><i class="fas fa-key icon"></i><input type="password" id="password" class="form-control"><div class="password-addons"><button type="button" class="gen-btn" onclick="generatePassword()">Generate</button></div></div></div>
+                        <div class="form-group"><label class="label">Validity Plan</label><select id="validity-plan" class="form-control"><option value="10:1">10 Days (Cost: 1 Credit)</option><option value="20:2">20 Days (Cost: 2 Credits)</option><option value="30:3">30 Days (Cost: 3 Credits)</option></select></div>
+                        <div class="form-group"><label class="label">Device Access</label><div class="device-access"><label><input type="radio" name="access" value="1" checked><span>1 Device</span></label><label><input type="radio" name="access" value="∞"><span>Unlimited</span></label></div></div>
+                        <button type="button" onclick="addUser()" class="submit-btn">Create User</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <button class="nav-btn active" data-tab="my-users-tab"><i class="fas fa-users"></i>My Users</button>
+        <button class="nav-btn" data-tab="add-user-tab"><i class="fas fa-user-plus"></i>Add User</button>
+        <button class="nav-btn" id="logout-btn"><i class="fas fa-sign-out-alt"></i>Logout</button>
+    </nav>
+
+    <div id="toast"></div>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { ref, onValue, get, set, runTransaction } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-database.js";
+        
+        const loggedInUser = sessionStorage.getItem('staff_user');
+        document.getElementById('welcome-title').textContent = `Welcome, ${loggedInUser}`;
+
+        // --- TAB NAVIGATION ---
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        navButtons.forEach(button => {
+            if(button.id === 'logout-btn') return;
+            button.addEventListener('click', () => {
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                const targetTab = button.getAttribute('data-tab');
+                tabContents.forEach(tab => {
+                    if (tab.id === targetTab) {
+                        tab.classList.add('active');
+                    } else {
+                        tab.classList.remove('active');
+                    }
+                });
+            });
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => { sessionStorage.removeItem('staff_user'); window.location.href = 'staff_login.html'; });
+        
+        window.showToast = (msg) => { const t = document.getElementById("toast"); t.textContent = msg; t.className = "show"; setTimeout(() => t.className = "", 3000); };
+        window.generatePassword = () => { document.getElementById('password').value = Math.random().toString(36).slice(-8); document.getElementById('password').type = 'text'; };
+        
+        // --- DATA LOGIC ---
+        const staffRef = ref(db, `staffdata/${loggedInUser}`);
+        onValue(staffRef, (snapshot) => {
+            document.getElementById('credit-count').textContent = snapshot.exists() ? snapshot.val().credits : '0';
+        });
+
+        let myUsers = {};
+        onValue(ref(db, "userinfo"), (snapshot) => {
+            const allUsers = snapshot.val() || {};
+            myUsers = {};
+            for (const username in allUsers) {
+                if (allUsers[username].createdBy === loggedInUser) {
+                    myUsers[username] = allUsers[username];
+                }
+            }
+            renderUsers(myUsers);
+        });
+
+        function renderUsers(users) {
+            const userListEl = document.getElementById('userList');
+            userListEl.innerHTML = '';
+            if (Object.keys(users).length === 0) { 
+                userListEl.innerHTML = '<div class="user-card" style="text-align:center;">No users created yet.</div>'; 
+                return; 
+            }
+            Object.entries(users).forEach(([username, user]) => {
+                const card = document.createElement('div');
+                card.className = 'user-card';
+                card.innerHTML = `<div class="user-card-header"><h3>${username}</h3><span class="user-status ${user.status}">${user.status}</span></div><div class="user-details"><span><strong>Password:</strong> ${user.password} | <strong>Valid:</strong> ${user.validity}</span></div>`;
+                userListEl.appendChild(card);
+            });
+        }
+        
+        // --- ADD USER LOGIC ---
+        window.addUser = async function () {
+            const u = document.getElementById("username").value.trim();
+            const p = document.getElementById("password").value.trim();
+            const plan = document.getElementById("validity-plan").value;
+            if (!u || !p || !plan) { showToast("Please fill all fields."); return; }
+            
+            const userRefCheck = ref(db, `userinfo/${u}`);
+            const userSnapshot = await get(userRefCheck);
+            if (userSnapshot.exists()) { showToast("Username already exists."); return; }
+            
+            const [days, cost] = plan.split(':').map(Number);
+            
+            try {
+                const result = await runTransaction(staffRef, (staff) => {
+                    if (staff) {
+                        if (staff.credits && staff.credits >= cost) { staff.credits -= cost; return staff; } 
+                        else { return; }
+                    }
+                    return staff;
+                });
+
+                if (!result.committed) { showToast("Not enough credits for this plan."); return; }
+
+                const access = document.querySelector('input[name="access"]:checked').value;
+                const expiryDate = new Date();
+                expiryDate.setDate(expiryDate.getDate() + days);
+                const pad = n => n.toString().padStart(2, '0');
+                const formattedExpiry = `${pad(expiryDate.getDate())}-${pad(expiryDate.getMonth() + 1)}-${expiryDate.getFullYear()} ${pad(expiryDate.getHours())}:${pad(expiryDate.getMinutes())}`;
+                
+                const now = new Date();
+                const rgtime = `${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+                const userData = { username: u, password: p, status: "active", validity: formattedExpiry, access, device: "null", rgtime, createdBy: loggedInUser };
+                
+                await set(ref(db, `userinfo/${u}`), userData);
+                showToast(`User created! ${cost} credit(s) used.`);
+                document.getElementById("addUserForm").reset();
+            } catch (error) {
+                showToast("An error occurred. Please try again.");
+                console.error("Transaction failed: ", error);
+            }
+        };
+    </script>
+</body>
+</html>
